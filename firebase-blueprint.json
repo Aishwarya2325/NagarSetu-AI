@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "CivicReport": {
+      "title": "CivicReport",
+      "description": "Structured civic problem report analyzed by NagarSetu AI and confirmed by a citizen.",
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "description": "Unique generated report identifier (e.g. NS-2026-8492)",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reporting citizen",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterDisplayName": {
+          "type": "string",
+          "description": "Optional public citizen label or first name (non-PII)",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Visibility state of the report",
+          "enum": ["private", "public"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Application ledger status of the civic report",
+          "enum": ["Draft", "Submitted", "Under Review", "Resolved"]
+        },
+        "problem_category": {
+          "type": "string",
+          "description": "Civic infrastructure problem category",
+          "enum": [
+            "Road Potholes & Damaged Roads",
+            "Open Manholes",
+            "Waterlogging & Local Flooding",
+            "Garbage Accumulation",
+            "Broken Streetlights",
+            "Damaged Public Infrastructure",
+            "Other Public Safety & Cleanliness"
+          ]
+        },
+        "problem_title": {
+          "type": "string",
+          "description": "Short descriptive title of the problem",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Structured summary and citizen description of the issue",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "location": {
+          "type": "string",
+          "description": "Formatted location string provided by the user",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "city": {
+          "type": "string",
+          "description": "City entered by the citizen",
+          "maxLength": 100
+        },
+        "area": {
+          "type": "string",
+          "description": "Area or neighborhood entered by the citizen",
+          "maxLength": 120
+        },
+        "landmark": {
+          "type": "string",
+          "description": "Street or landmark entered by the citizen",
+          "maxLength": 200
+        },
+        "hasCoordinates": {
+          "type": "boolean",
+          "description": "Whether browser geolocation coordinates were explicitly shared"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Optional latitude when explicitly shared"
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Optional longitude when explicitly shared"
+        },
+        "severity": {
+          "type": "string",
+          "description": "Assessed urgency level",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "severity_reasoning": {
+          "type": "string",
+          "description": "Explanation of why this severity was assigned",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "people_affected": {
+          "type": "string",
+          "description": "Estimated scope of affected commuters or residents",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "safety_concerns": {
+          "type": "array",
+          "description": "Identified safety hazards (max 12 items)"
+        },
+        "missing_information": {
+          "type": "array",
+          "description": "Missing details needed for complete actionability (max 12 items)"
+        },
+        "recommended_actions": {
+          "type": "array",
+          "description": "AI-generated practical next steps (max 12 items)"
+        },
+        "verification_status": {
+          "type": "string",
+          "description": "Verification classification distinguishing AI analysis from confirmation",
+          "enum": [
+            "AI-Analyzed — Unverified (Requires Citizen Confirmation)",
+            "Citizen-Confirmed Details (Pending Review)",
+            "Application-Reviewed",
+            "Marked Resolved in Ledger"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "description": "AI confidence rating",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "user_provided_facts": {
+          "type": "array",
+          "description": "Facts explicitly supplied by the citizen (max 15 items)"
+        },
+        "ai_inferred_facts": {
+          "type": "array",
+          "description": "Observations inferred by Gemini AI (max 15 items)"
+        },
+        "trusted_verified_facts": {
+          "type": "array",
+          "description": "Facts verified through trusted configured sources (max 10 items)"
+        },
+        "needs_human_confirmation": {
+          "type": "array",
+          "description": "Items requiring human confirmation (max 15 items)"
+        },
+        "detected_language": {
+          "type": "string",
+          "description": "Detected input language",
+          "maxLength": 40
+        },
+        "is_emergency_hazard": {
+          "type": "boolean",
+          "description": "Whether immediate emergency safety guidance applies"
+        },
+        "emergency_guidance": {
+          "type": "string",
+          "description": "Safety disclaimer and emergency guidance if hazardous",
+          "maxLength": 600
+        },
+        "image_observations": {
+          "type": "string",
+          "description": "Visual observations from uploaded photo",
+          "maxLength": 1000
+        },
+        "has_image": {
+          "type": "boolean",
+          "description": "Whether an evidence photograph was attached"
+        },
+        "image_preview_url": {
+          "type": "string",
+          "description": "Compressed evidence thumbnail data URL bounded in size",
+          "maxLength": 180000
+        },
+        "reviewer_note": {
+          "type": "string",
+          "description": "Optional note recorded by a civic reviewer",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "report_id",
+        "reporterUid",
+        "reporterDisplayName",
+        "visibility",
+        "status",
+        "problem_category",
+        "problem_title",
+        "description",
+        "location",
+        "city",
+        "area",
+        "landmark",
+        "hasCoordinates",
+        "latitude",
+        "longitude",
+        "severity",
+        "severity_reasoning",
+        "people_affected",
+        "safety_concerns",
+        "missing_information",
+        "recommended_actions",
+        "verification_status",
+        "confidence",
+        "user_provided_facts",
+        "ai_inferred_facts",
+        "trusted_verified_facts",
+        "needs_human_confirmation",
+        "detected_language",
+        "is_emergency_hazard",
+        "emergency_guidance",
+        "image_observations",
+        "has_image",
+        "image_preview_url",
+        "reviewer_note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private citizen profile containing PII isolated from public reports.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address",
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "description": "Default city preference",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
+      },
+      "required": ["uid", "displayName", "email", "city", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/civic_reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/CivicReport"
+      },
+      "description": "Structured civic problem reports; drafts are private to reporterUid, submitted/reviewed/resolved reports are public without PII."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profiles isolated strictly to the owning authenticated user."
+    }
+  }
+}

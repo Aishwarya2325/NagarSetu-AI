@@ -1,0 +1,6 @@
+{
+  "name": "NagarSetu AI – Smart Civic Problem Solver",
+  "description": "Turning Citizen Problems into Verified Civic Actions. Multimodal AI civic reporting platform converting citizen text, voice, and photos into structured, verified civic action reports.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

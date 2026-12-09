@@ -1,0 +1,329 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'aishwaryasonwane2507@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'Road Potholes & Damaged Roads',
+        'Open Manholes',
+        'Waterlogging & Local Flooding',
+        'Garbage Accumulation',
+        'Broken Streetlights',
+        'Damaged Public Infrastructure',
+        'Other Public Safety & Cleanliness'
+      ];
+    }
+
+    function isValidSeverity(sev) {
+      return sev in ['Low', 'Medium', 'High', 'Critical'];
+    }
+
+    function isValidStatus(status) {
+      return status in ['Draft', 'Submitted', 'Under Review', 'Resolved'];
+    }
+
+    function isValidVerificationStatus(vs) {
+      return vs in [
+        'AI-Analyzed — Unverified (Requires Citizen Confirmation)',
+        'Citizen-Confirmed Details (Pending Review)',
+        'Application-Reviewed',
+        'Marked Resolved in Ledger'
+      ];
+    }
+
+    function isValidCivicReport(data) {
+      return data.keys().hasAll([
+        'report_id',
+        'reporterUid',
+        'reporterDisplayName',
+        'visibility',
+        'status',
+        'problem_category',
+        'problem_title',
+        'description',
+        'location',
+        'city',
+        'area',
+        'landmark',
+        'hasCoordinates',
+        'latitude',
+        'longitude',
+        'severity',
+        'severity_reasoning',
+        'people_affected',
+        'safety_concerns',
+        'missing_information',
+        'recommended_actions',
+        'verification_status',
+        'confidence',
+        'user_provided_facts',
+        'ai_inferred_facts',
+        'trusted_verified_facts',
+        'needs_human_confirmation',
+        'detected_language',
+        'is_emergency_hazard',
+        'emergency_guidance',
+        'image_observations',
+        'has_image',
+        'image_preview_url',
+        'reviewer_note',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'report_id',
+        'reporterUid',
+        'reporterDisplayName',
+        'visibility',
+        'status',
+        'problem_category',
+        'problem_title',
+        'description',
+        'location',
+        'city',
+        'area',
+        'landmark',
+        'hasCoordinates',
+        'latitude',
+        'longitude',
+        'severity',
+        'severity_reasoning',
+        'people_affected',
+        'safety_concerns',
+        'missing_information',
+        'recommended_actions',
+        'verification_status',
+        'confidence',
+        'user_provided_facts',
+        'ai_inferred_facts',
+        'trusted_verified_facts',
+        'needs_human_confirmation',
+        'detected_language',
+        'is_emergency_hazard',
+        'emergency_guidance',
+        'image_observations',
+        'has_image',
+        'image_preview_url',
+        'reviewer_note',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.report_id) && data.report_id.size() >= 4 && data.report_id.size() <= 40
+      && isValidId(data.reporterUid)
+      && isBoundedString(data.reporterDisplayName, 1, 80)
+      && data.visibility in ['private', 'public']
+      && isValidStatus(data.status)
+      && ((data.status == 'Draft' && data.visibility == 'private')
+          || (data.status in ['Submitted', 'Under Review', 'Resolved'] && data.visibility == 'public'))
+      && isValidCategory(data.problem_category)
+      && isBoundedString(data.problem_title, 3, 160)
+      && isBoundedString(data.description, 5, 4000)
+      && isBoundedString(data.location, 1, 300)
+      && isBoundedString(data.city, 0, 100)
+      && isBoundedString(data.area, 0, 120)
+      && isBoundedString(data.landmark, 0, 200)
+      && data.hasCoordinates is bool
+      && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+      && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+      && isValidSeverity(data.severity)
+      && isBoundedString(data.severity_reasoning, 1, 1200)
+      && isBoundedString(data.people_affected, 1, 200)
+      && isBoundedStringList(data.safety_concerns, 12, 300)
+      && isBoundedStringList(data.missing_information, 12, 300)
+      && isBoundedStringList(data.recommended_actions, 12, 400)
+      && isValidVerificationStatus(data.verification_status)
+      && data.confidence in ['High', 'Medium', 'Low']
+      && isBoundedStringList(data.user_provided_facts, 15, 300)
+      && isBoundedStringList(data.ai_inferred_facts, 15, 300)
+      && isBoundedStringList(data.trusted_verified_facts, 10, 400)
+      && isBoundedStringList(data.needs_human_confirmation, 15, 300)
+      && isBoundedString(data.detected_language, 0, 40)
+      && data.is_emergency_hazard is bool
+      && isBoundedString(data.emergency_guidance, 0, 600)
+      && isBoundedString(data.image_observations, 0, 1000)
+      && data.has_image is bool
+      && isBoundedString(data.image_preview_url, 0, 180000)
+      && isBoundedString(data.reviewer_note, 0, 500)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'city', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'city', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isBoundedString(data.displayName, 1, 100)
+        && isBoundedString(data.email, 3, 160)
+        && isBoundedString(data.city, 0, 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /civic_reports/{reportId} {
+      allow get: if isValidId(reportId) && (
+        existing().visibility == 'public' ||
+        (isSignedIn() && existing().reporterUid == request.auth.uid) ||
+        isAdmin()
+      );
+
+      allow list: if (
+        existing().visibility == 'public' ||
+        (isSignedIn() && existing().reporterUid == request.auth.uid) ||
+        isAdmin()
+      );
+
+      allow create: if isValidId(reportId)
+        && isVerifiedUser()
+        && isValidCivicReport(incoming())
+        && incoming().report_id == reportId
+        && incoming().reporterUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().reviewer_note == ''
+        && (
+          isAdmin() ||
+          (incoming().status in ['Draft', 'Submitted'] &&
+           incoming().verification_status in [
+             'AI-Analyzed — Unverified (Requires Citizen Confirmation)',
+             'Citizen-Confirmed Details (Pending Review)'
+           ])
+        );
+
+      allow update: if isValidId(reportId)
+        && isVerifiedUser()
+        && isValidCivicReport(incoming())
+        && incoming().report_id == existing().report_id
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'visibility',
+            'verification_status',
+            'reviewer_note',
+            'updatedAt'
+          ]))
+          ||
+          (existing().reporterUid == request.auth.uid
+            && existing().status == 'Draft'
+            && incoming().status in ['Draft', 'Submitted']
+            && incoming().reviewer_note == existing().reviewer_note
+            && incoming().verification_status in [
+              'AI-Analyzed — Unverified (Requires Citizen Confirmation)',
+              'Citizen-Confirmed Details (Pending Review)'
+            ]
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'problem_category',
+              'problem_title',
+              'description',
+              'location',
+              'city',
+              'area',
+              'landmark',
+              'hasCoordinates',
+              'latitude',
+              'longitude',
+              'severity',
+              'severity_reasoning',
+              'people_affected',
+              'safety_concerns',
+              'missing_information',
+              'recommended_actions',
+              'verification_status',
+              'confidence',
+              'user_provided_facts',
+              'ai_inferred_facts',
+              'trusted_verified_facts',
+              'needs_human_confirmation',
+              'detected_language',
+              'is_emergency_hazard',
+              'emergency_guidance',
+              'image_observations',
+              'has_image',
+              'image_preview_url',
+              'status',
+              'visibility',
+              'updatedAt'
+            ]))
+        );
+
+      allow delete: if isValidId(reportId)
+        && isVerifiedUser()
+        && (
+          isAdmin() ||
+          (existing().reporterUid == request.auth.uid && existing().status == 'Draft')
+        );
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && (request.auth.uid == userId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}
